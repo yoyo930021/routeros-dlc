@@ -1,5 +1,5 @@
 # setup-github.rsc — 一次性安裝：讓 RouterOS 每 1d 自動更新 github 域名清單
-# 產生時間: 2026-11-27T16:19:28Z
+# 產生時間: 2026-11-27T16:25:31Z
 # 來源: https://raw.githubusercontent.com/yoyo930021/routeros-dlc/main/dist/github.rsc
 # 手動觸發: /system script run dlc-github
 # 檢查語法不套設定: /import file-name=dlc-github-setup.rsc verbose=yes dry-run
@@ -9,7 +9,7 @@
 #   /ip dns cache flush    # 讓舊的快取答案改走新的 FWD 條目
 
 /system script
-add name=dlc-github comment="自動更新 dlc github 清單（/ip dns static）" source={
+add name=dlc-github policy=read,write,test comment="自動更新 dlc github 清單（/ip dns static）" source={
     :local url "https://raw.githubusercontent.com/yoyo930021/routeros-dlc/main/dist/github.rsc"
     :local file "dlc-github.rsc"
     :local minsize 512

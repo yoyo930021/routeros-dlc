@@ -193,7 +193,8 @@ def render_setup(list_name, url, start_time, interval, mode, check_cert="no"):
         f"#   /ip dns cache flush    # 讓舊的快取答案改走新的 FWD 條目",
         "",
         "/system script",
-        f'add name={script} comment="自動更新 dlc {list_name} 清單（{menu}）" source={{',
+        f'add name={script} policy=read,write,test '
+        f'comment="自動更新 dlc {list_name} 清單（{menu}）" source={{',
         f'    :local url "{url}"',
         f'    :local file "{script}.rsc"',
         "    :local minsize 512",
