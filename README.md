@@ -94,6 +94,12 @@
 ./generate.py telegram -o dist/telegram.rsc
 ./generate.py github --ros-list wg-cf-ips --tag "dlc:github" --mode name   # 域名直接進 firewall list
 ./generate.py github -o dist/github.rsc --url <下載 URL> --setup router/setup-github.rsc
+./generate.py github -o dist/github.rsc --setup router/setup-github.rsc \
+    --url <下載 URL> --check-cert yes --start-time 03:15:00 --interval 12h
 ```
+
+`--check-cert yes` 只在你已經把 CA 匯進 `/certificate` 時用，否則排程每次都會 fetch 失敗（見上節）。
+要 CI 一併維護更多清單，把它們加進 `.github/workflows/update.yml` 的 `LISTS`（空白分隔），
+每條清單會各別產生 `dist/<list>.rsc` 與 `router/setup-<list>.rsc`，各自一個 script/scheduler。
 
 `--mode name` 只適合「只要精確域名」的情況：不涵蓋子網域，CDN 站點會漏 IP，故不建議用於 github。
