@@ -67,9 +67,17 @@ def parse(text, source, warn):
     return entries, includes
 
 
+def default_fetch(url):
+    """url 沒有 scheme 就當作本地檔案路徑（離線重跑、測試用）。"""
+    if "://" not in url:
+        with open(url, encoding="utf-8") as fh:
+            return fh.read()
+    return urllib.request.urlopen(url, timeout=30).read().decode("utf-8")
+
+
 def collect(list_name, base, warn, fetch=None):
     """遞迴解析 include，回傳 (dedup 後的 entries, 出現過的 include 名稱)。"""
-    fetch = fetch or (lambda url: urllib.request.urlopen(url, timeout=30).read().decode("utf-8"))
+    fetch = fetch or default_fetch
     seen_files, entries, visited_names = set(), [], []
     queue = [list_name]
     while queue:
