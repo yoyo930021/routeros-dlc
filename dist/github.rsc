@@ -1,5 +1,5 @@
 # github.rsc — 由 v2fly/domain-list-community 的 data/github 產生
-# 產生時間: 2026-11-27T16:18:53Z  條目數: 66
+# 產生時間: 2026-11-27T16:19:28Z  條目數: 66
 # include: github-copilot, npmjs
 # 機制: /ip dns static（type=FWD, match-subdomain）→ 解析結果寫進 address-list=github
 # 標記 comment="dlc:github"；動態 IP 條目由 LAN 裝置的解析產生，本檔不含 IP
