@@ -101,6 +101,30 @@ def stamp():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def preserve_stamp(path, text):
+    """只有時間戳不同時沿用舊檔的時間戳，避免每天推出實質沒變化的 commit。
+
+    「產生時間」對除錯有用，但不該是差異的來源；dlc 內容不變時讓 CI 走
+    「內容沒有變化，不提交」那一支。
+    """
+    if not path or not os.path.exists(path):
+        return text
+    with open(path, encoding="utf-8") as fh:
+        old = fh.read()
+
+    def strip(lines):
+        return [ln for ln in lines if "產生時間:" not in ln]
+
+    old_lines = old.splitlines()
+    new_lines = text.splitlines()
+    if strip(old_lines) != strip(new_lines):
+        return text
+    kept = next((ln for ln in old_lines if "產生時間:" in ln), None)
+    if kept is None:
+        return text
+    return "\n".join(kept if "產生時間:" in ln else ln for ln in new_lines) + "\n"
+
+
 def menu_of(mode):
     return "/ip firewall address-list" if mode == "name" else "/ip dns static"
 
@@ -243,6 +267,7 @@ def main(argv=None):
     text = "\n".join(head + ["", clear_line(menu, tag), ""] + body) + "\n"
 
     if args.output:
+        text = preserve_stamp(args.output, text)
         ensure_dir(args.output)
         with open(args.output, "w", encoding="utf-8") as fh:
             fh.write(text)
@@ -254,9 +279,10 @@ def main(argv=None):
         if not args.url:
             raise SystemExit("--setup 需要 --url（router 要下載的清單檔 URL）")
         ensure_dir(args.setup)
+        setup_text = preserve_stamp(args.setup, render_setup(args.list, args.url, args.start_time,
+                                                            args.interval, args.mode, args.check_cert))
         with open(args.setup, "w", encoding="utf-8") as fh:
-            fh.write(render_setup(args.list, args.url, args.start_time, args.interval,
-                                  args.mode, args.check_cert))
+            fh.write(setup_text)
         print(f"寫入 {args.setup}", file=sys.stderr)
     return 0
 
